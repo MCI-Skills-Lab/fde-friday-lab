@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can we promise Friday? | MCI Skills Lab</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;margin:0;background:#f1f5f7;color:#092442}
+main{max-width:960px;margin:auto;padding:24px 4%}header{background:#072140;color:white;border-top:6px solid #ffbf15}b{color:#ffbf15}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:16px 0}p{max-width:68ch}button{cursor:pointer;border:1px solid #919dae;background:white;padding:10px 14px;border-radius:6px;color:inherit;font-weight:bold;margin:3px}button[aria-pressed=true]{background:#092442;color:white}input{width:100%;accent-color:#10507b}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:16px}article{background:white;padding:12px;font-size:14px;border-top:4px solid #078273}strong{font-size:30px;display:block}article:nth-child(2){border-color:#bd4d28}table{width:100%;background:white;border-collapse:collapse;text-align:right;font-size:14px}td,th{padding:9px;white-space:nowrap;border-bottom:1px solid #ddd}th{background:#092442;color:white}.risk{background:#ffded4}.draft{background:#d7f4ea}summary{cursor:pointer;font-weight:bold}textarea{width:100%;font:inherit;padding:10px}small{display:block;margin:12px 0}
+</style>
+<header><main><img src="mci.webp" width="210" alt="MCI Skills Lab" style="vertical-align:middle;margin-right:12px"><b>FDE 2027</b><h1>Can we promise Friday?</h1>12 fictional orders · No live systems · No customer messages</main></header>
+<main><a href="MCI_FDE_2027_The_Friday_Promise.pdf">Read the 10-page case study (PDF)</a><p>Could a sales rep safely draft a Friday delivery commitment? Compare the rules. Try cutting the review queue to six without drafting any unsupported promises.
+<p><button id="stock">On hand only</button><button id="strict">5 minutes</button><button id="relaxed">15 minutes</button></p>
+<label for="limit">Maximum inventory age · <output id="age"></output></label><input id="limit" type="range" min="0" max="20" value="5">
+<section id="stats"></section><p id="result" aria-live="polite"></p>
+<details><summary>How should I read the numbers?</summary><p>Free = on hand − reserved − quality hold. Each timed rule requires enough free units, a confirmed Friday route and a snapshot no older than the selected limit. Other orders go to review. The stock-only baseline ignores all three checks.</p><p>Verified is a fictional later check, hidden from the rule. Unsafe means a draft for an infeasible order. Feasible held means an order that could have shipped went to review. Neither is a measured customer outcome.</p></details>
+<small>Scroll across for more columns. All ages in minutes.</small>
+<div style="overflow:auto"><table><thead><tr><th>ID</th><th>Need</th><th>On hand</th><th>Reserved</th><th>Hold</th><th>Free</th><th>Age</th><th>Route</th><th>Decision</th><th>Verified</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>SHORT = insufficient free stock. ROUTE = missing or unavailable service. STALE = refresh needed. DATA = invalid record. DRAFT still requires staff review.</p>
+<details><summary>Debrief · why is C different from B?</summary><p>Another order claimed 15 units after C’s snapshot. B has the same quantities but passed a separate later check. At 8 minutes eight orders need review. At 9 the first unsafe draft appears. No age limit meets both goals. Before launch, test untouched orders and recheck inventory and delivery capacity at commitment time.</p></details>
+<p><label for="memo">Your decision for the client · Who approves, what must change, and when would you stop?</label></p>
+<textarea rows="4" id="memo" placeholder="Keep this pilot in staff-only mode until…"></textarea><button id="save">Download decision note</button><small>Edits stay in this tab until downloaded. Kunal Soni · MCI Skills Lab · Educational simulation</small></main>
+<script src="policy.js"></script><script>
+const el=id=>document.getElementById(id);
+let mode=5;
+function render(t){
+ mode=t;const s=score(t);
+ if(t!=='stock')el('limit').value=t;
+ el('age').textContent=t==='stock'?'ignored':t+' min';
+ ['stock','strict','relaxed'].forEach((key,i)=>el(key).setAttribute('aria-pressed',String(t===['stock',5,15][i])));
+ el('stats').innerHTML=['Drafts','Unsafe drafts','Review queue','Feasible held'].map((k,i)=>'<article>'+k+'<strong>'+Object.values(s)[i]+'</strong></article>').join('');
+ el('result').textContent=s.unsafe?'Hold. Inspect the red rows.':s.review>6?'No unsafe drafts here, but review capacity is exceeded.':'Sample target met. Validate on unseen orders before launch.';
+ el('rows').innerHTML=orders.map(r=>{const [id,q,h,a,b,m,route,ok]=r;const d=decide(r,t);
+ return '<tr class="'+(d==='DRAFT'?(ok?'draft':'risk'):'')+'">'+[id,q,h,a,b,h-a-b,m,route===null?'?':route?'Yes':'No',d,ok?'Yes':'No'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'}).join('');
+}
+el('limit').oninput=e=>render(+e.target.value);
+el('stock').onclick=()=>render('stock');el('strict').onclick=()=>render(5);el('relaxed').onclick=()=>render(15);
+el('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['MCI Skills Lab | Friday simulation\nPolicy: '+mode+'\n'+JSON.stringify(score(mode))+'\n'+el('memo').value],{type:'text/plain'}));a.download='friday-decision.txt';a.click();URL.revokeObjectURL(a.href)};render(5)
+</script></html>
